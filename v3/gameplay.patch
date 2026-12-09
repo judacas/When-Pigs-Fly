@@ -78,10 +78,18 @@ index 2495e46256dad3554795131ae3efd2c9e5276c36..2fe1c44379d2b79cab31bba0f5902882
              }
              else
 diff --git a/Assets/Scripts/Assembly-CSharp/Variables.cs b/Assets/Scripts/Assembly-CSharp/Variables.cs
-index 924c774c44c8314346d361bf374b9bbab3000d8d..cc9e2ae0294a58781957076a248bb7fb5bda8323 100644
+index 924c774c44c8314346d361bf374b9bbab3000d8d..1f3d23ec33b75663af5847134609aed2f2751d5d 100644
 --- a/Assets/Scripts/Assembly-CSharp/Variables.cs
 +++ b/Assets/Scripts/Assembly-CSharp/Variables.cs
-@@ -191,6 +191,15 @@ public class Variables : MonoBehaviour
+@@ -178,6 +178,7 @@ public class Variables : MonoBehaviour
+             DeleteaAllIn(transform.GetChild(lvl - 1).Find("Catapults"));
+             DeleteaAllIn(transform.GetChild(lvl - 1).Find("Rails"));
+             DeleteaAllIn(transform.GetChild(lvl - 1).Find("Carrots"));
++            DeleteaAllIn(transform.GetChild(lvl - 1).Find("Trees"));
+         }
+     }
+ 
+@@ -191,6 +192,15 @@ public class Variables : MonoBehaviour
  
      void Restart()
      {
@@ -97,7 +105,7 @@ index 924c774c44c8314346d361bf374b9bbab3000d8d..cc9e2ae0294a58781957076a248bb7fb
          destroyLvl(currentLvl);
          LoadLvl(currentLvl);
          lives--;
-@@ -208,6 +217,7 @@ public class Variables : MonoBehaviour
+@@ -208,6 +218,7 @@ public class Variables : MonoBehaviour
  
      void FullRestart()
      {
@@ -105,7 +113,7 @@ index 924c774c44c8314346d361bf374b9bbab3000d8d..cc9e2ae0294a58781957076a248bb7fb
          for(int i = 0; i< MAX_LVL; i++){
              destroyLvl(i+1);
          }
-@@ -216,10 +226,26 @@ public class Variables : MonoBehaviour
+@@ -216,10 +227,26 @@ public class Variables : MonoBehaviour
          UI_CONTROLLER.UpdateLives(3);
          UI_CONTROLLER.UpdateLevel(START_ON_LVL);
          UI_CONTROLLER.Playing();
@@ -133,7 +141,7 @@ index 924c774c44c8314346d361bf374b9bbab3000d8d..cc9e2ae0294a58781957076a248bb7fb
      void Update()
      {
          if (pressedH)
-@@ -277,7 +303,7 @@ public class Variables : MonoBehaviour
+@@ -277,7 +304,7 @@ public class Variables : MonoBehaviour
              }
          }
          int playerLevel = (((int)PLAYER.position.x) / 100) + 1;
@@ -142,7 +150,7 @@ index 924c774c44c8314346d361bf374b9bbab3000d8d..cc9e2ae0294a58781957076a248bb7fb
          {
              if (playerLevel > MAX_LVL)
              {
-@@ -292,4 +318,5 @@ public class Variables : MonoBehaviour
+@@ -292,4 +319,5 @@ public class Variables : MonoBehaviour
      }
  
  
