@@ -1,0 +1,98 @@
+diff --git a/Assets/Scripts/Assembly-CSharp/CamTarg.cs b/Assets/Scripts/Assembly-CSharp/CamTarg.cs
+index 7d6370cedc1224d8432188cc4b037d173a2ef07c..fa9bb44600efcd7458d9d2b0a919ff212f30e515 100644
+--- a/Assets/Scripts/Assembly-CSharp/CamTarg.cs
++++ b/Assets/Scripts/Assembly-CSharp/CamTarg.cs
+@@ -11,6 +11,7 @@ public class CamTarg : MonoBehaviour
+     public float lookAhead, targetDist;
+     Vector3 target;
+     Variables settings;
++    Vector3 previousPlayerPosition;
+ 
+     InputAction zoomOut;
+     GameObject blur;
+@@ -28,6 +29,9 @@ public class CamTarg : MonoBehaviour
+         movement = player.GetComponent<newMovement>();
+         transform.position = player.position;
+         target = transform.position;
++        previousPlayerPosition = player.position;
++        currentDist = targetDist;
++        updateCam();
+     }
+ 
+     // Update is called once per frame
+@@ -45,8 +49,17 @@ public class CamTarg : MonoBehaviour
+             }
+         }
+         currentDist = Mathf.Lerp(currentDist, targetDist, settings.CAM_ZOOM_DAMP);
+-        target = player.position + movement.finalVelocity * lookAhead;
+-        transform.position = (transform.position + (target - transform.position) / dampening);
++        if (Vector3.Distance(player.position, previousPlayerPosition) > 30f)
++        {
++            target = player.position;
++            transform.position = player.position;
++        }
++        else
++        {
++            target = player.position + movement.finalVelocity * lookAhead;
++            transform.position = (transform.position + (target - transform.position) / dampening);
++        }
++        previousPlayerPosition = player.position;
+         updateCam();
+     }
+ 
+diff --git a/Assets/Scripts/Assembly-CSharp/UILives.cs b/Assets/Scripts/Assembly-CSharp/UILives.cs
+index 2495e46256dad3554795131ae3efd2c9e5276c36..2fe1c44379d2b79cab31bba0f5902882ad2da00e 100644
+--- a/Assets/Scripts/Assembly-CSharp/UILives.cs
++++ b/Assets/Scripts/Assembly-CSharp/UILives.cs
+@@ -9,6 +9,7 @@ public class UILives : MonoBehaviour
+     float[] frameLength;
+     int frame = 0;
+     float timeInFrame;
++    int lastLives = int.MinValue;
+ 
+     public int lives;
+     void Start()
+@@ -20,6 +21,12 @@ public class UILives : MonoBehaviour
+     // Update is called once per frame
+     void Update()
+     {
++        if (lives != lastLives)
++        {
++            lastLives = lives;
++            frame = 0;
++            timeInFrame = 0;
++        }
+ 
+         for (int x = 0; x < 3; x++) //x is heart count
+         {
+@@ -31,9 +38,10 @@ public class UILives : MonoBehaviour
+                     frame = (frame + 1) % (frameCount[x]);
+                     timeInFrame = 0;
+                 }
++                int frameIndex = Mathf.Clamp(frame, 0, transform.GetChild(x).childCount - 1);
+                 for (int y = 0; y < transform.GetChild(x).childCount; y++) //y is frame count
+                 {
+-                    transform.GetChild(x).GetChild(y).gameObject.SetActive(y == frame);
++                    transform.GetChild(x).GetChild(y).gameObject.SetActive(y == frameIndex);
+                 }
+             }
+             else
+diff --git a/Assets/Scripts/Assembly-CSharp/Variables.cs b/Assets/Scripts/Assembly-CSharp/Variables.cs
+index 924c774c44c8314346d361bf374b9bbab3000d8d..273b17fca02d3b0818f1cf584c549588aa49ac51 100644
+--- a/Assets/Scripts/Assembly-CSharp/Variables.cs
++++ b/Assets/Scripts/Assembly-CSharp/Variables.cs
+@@ -191,6 +191,14 @@ public class Variables : MonoBehaviour
+ 
+     void Restart()
+     {
++        if (lives < 1)
++        {
++            return;
++        }
++        if (PLAYER.parent != currentController)
++        {
++            PLAYER.SetParent(currentController, true);
++        }
+         destroyLvl(currentLvl);
+         LoadLvl(currentLvl);
+         lives--;
