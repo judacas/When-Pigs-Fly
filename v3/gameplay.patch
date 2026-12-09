@@ -78,7 +78,7 @@ index 2495e46256dad3554795131ae3efd2c9e5276c36..2fe1c44379d2b79cab31bba0f5902882
              }
              else
 diff --git a/Assets/Scripts/Assembly-CSharp/Variables.cs b/Assets/Scripts/Assembly-CSharp/Variables.cs
-index 924c774c44c8314346d361bf374b9bbab3000d8d..e16cec52c72b809b21aab0e26ad7173ad018977e 100644
+index 924c774c44c8314346d361bf374b9bbab3000d8d..78cd97568f4ad304cf06342db5edba7714f7cf12 100644
 --- a/Assets/Scripts/Assembly-CSharp/Variables.cs
 +++ b/Assets/Scripts/Assembly-CSharp/Variables.cs
 @@ -191,6 +191,15 @@ public class Variables : MonoBehaviour
@@ -125,6 +125,21 @@ index 924c774c44c8314346d361bf374b9bbab3000d8d..e16cec52c72b809b21aab0e26ad7173a
      void Update()
      {
          if (pressedH)
+@@ -277,7 +300,7 @@ public class Variables : MonoBehaviour
+             }
+         }
+         int playerLevel = (((int)PLAYER.position.x) / 100) + 1;
+-        if (playerLevel != currentLvl)
++        if (playerLevel >= 1 && playerLevel != currentLvl)
+         {
+             if (playerLevel > MAX_LVL)
+             {
+@@ -292,4 +315,5 @@ public class Variables : MonoBehaviour
+     }
+ 
+ 
++
+ }
 diff --git a/Assets/Scripts/Assembly-CSharp/newMovement.cs b/Assets/Scripts/Assembly-CSharp/newMovement.cs
 index 6491432780749bb236811a062dc96ae97a7c9160..3803c96950d8501bd4453077485f77ee938275c7 100644
 --- a/Assets/Scripts/Assembly-CSharp/newMovement.cs
