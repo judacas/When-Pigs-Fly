@@ -125,3 +125,24 @@ index 924c774c44c8314346d361bf374b9bbab3000d8d..e16cec52c72b809b21aab0e26ad7173a
      void Update()
      {
          if (pressedH)
+diff --git a/Assets/Scripts/Assembly-CSharp/newMovement.cs b/Assets/Scripts/Assembly-CSharp/newMovement.cs
+index 6491432780749bb236811a062dc96ae97a7c9160..3803c96950d8501bd4453077485f77ee938275c7 100644
+--- a/Assets/Scripts/Assembly-CSharp/newMovement.cs
++++ b/Assets/Scripts/Assembly-CSharp/newMovement.cs
+@@ -234,7 +234,7 @@ public class newMovement : MonoBehaviour
+                 }
+             }
+ 
+-            if (min < settings.PL_PIG_GRAB_DIST)
++            if (min < settings.PL_CARR_GRAB_DIST)
+             {
+                 anim.SetTrigger("PickUp");
+                 currentCarrot = closest;
+@@ -242,6 +242,7 @@ public class newMovement : MonoBehaviour
+             }
+         }
+     }
++
+     void dropCarrot()
+     {
+         currentCarrot.GetComponent<Carrot>().drop();
