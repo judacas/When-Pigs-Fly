@@ -78,10 +78,10 @@ index 2495e46256dad3554795131ae3efd2c9e5276c36..2fe1c44379d2b79cab31bba0f5902882
              }
              else
 diff --git a/Assets/Scripts/Assembly-CSharp/Variables.cs b/Assets/Scripts/Assembly-CSharp/Variables.cs
-index 924c774c44c8314346d361bf374b9bbab3000d8d..273b17fca02d3b0818f1cf584c549588aa49ac51 100644
+index 924c774c44c8314346d361bf374b9bbab3000d8d..e16cec52c72b809b21aab0e26ad7173ad018977e 100644
 --- a/Assets/Scripts/Assembly-CSharp/Variables.cs
 +++ b/Assets/Scripts/Assembly-CSharp/Variables.cs
-@@ -191,6 +191,14 @@ public class Variables : MonoBehaviour
+@@ -191,6 +191,15 @@ public class Variables : MonoBehaviour
  
      void Restart()
      {
@@ -89,6 +89,7 @@ index 924c774c44c8314346d361bf374b9bbab3000d8d..273b17fca02d3b0818f1cf584c549588
 +        {
 +            return;
 +        }
++        ClearCarriedItems();
 +        if (PLAYER.parent != currentController)
 +        {
 +            PLAYER.SetParent(currentController, true);
@@ -96,3 +97,31 @@ index 924c774c44c8314346d361bf374b9bbab3000d8d..273b17fca02d3b0818f1cf584c549588
          destroyLvl(currentLvl);
          LoadLvl(currentLvl);
          lives--;
+@@ -208,6 +217,7 @@ public class Variables : MonoBehaviour
+ 
+     void FullRestart()
+     {
++        ClearCarriedItems();
+         for(int i = 0; i< MAX_LVL; i++){
+             destroyLvl(i+1);
+         }
+@@ -220,6 +230,19 @@ public class Variables : MonoBehaviour
+         PLAYER.position = new Vector3((currentLvl - 1) * 100 + 25, 0, 0);
+         pressedH = false;
+     }
++
++    void ClearCarriedItems()
++    {
++        foreach (Transform child in PLAYER)
++        {
++            if (child.GetComponent<pigController>() != null) Destroy(child.gameObject);
++        }
++        foreach (Transform child in HAND)
++        {
++            if (child.GetComponent<global::Carrot>() != null) Destroy(child.gameObject);
++        }
++    }
++
+     void Update()
+     {
+         if (pressedH)
