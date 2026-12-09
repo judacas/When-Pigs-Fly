@@ -1,0 +1,20 @@
+name: V3 source overlay
+on:
+  push:
+    branches: [v3]
+  pull_request:
+    branches: [v3]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@8f4b7f84864484a7bf31766abe9204da3cbe65b3
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - run: python3 tools/check-v3-overlay.py
+      - if: github.event_name == 'pull_request'
+        run: git -c core.whitespace=cr-at-eol diff --check HEAD^1 HEAD

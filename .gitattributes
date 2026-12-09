@@ -1,2 +1,2 @@
-# Auto detect text files and perform LF normalization
 * text=auto
+v3/*.patch -text whitespace=-blank-at-eol,-blank-at-eof
