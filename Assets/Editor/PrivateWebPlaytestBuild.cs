@@ -138,7 +138,17 @@ public static class PrivateWebPlaytestBuild
             replacement.mainTextureOffset = offset;
         }
         if (replacement.HasProperty("_Glossiness"))
-            replacement.SetFloat("_Glossiness", 0.2f);
+        {
+            replacement.SetFloat("_Glossiness", source.HasProperty("_Smoothness") ? source.GetFloat("_Smoothness") : 0.2f);
+            if (source.HasProperty("_Metallic"))
+                replacement.SetFloat("_Metallic", source.GetFloat("_Metallic"));
+            if (source.HasProperty("_NormalMap") && source.GetTexture("_NormalMap") != null)
+            {
+                replacement.SetTexture("_BumpMap", source.GetTexture("_NormalMap"));
+                replacement.SetFloat("_BumpScale", source.HasProperty("_NormalScale") ? source.GetFloat("_NormalScale") : 1f);
+                replacement.EnableKeyword("_NORMALMAP");
+            }
+        }
         EditorUtility.CopySerialized(replacement, source);
         UnityEngine.Object.DestroyImmediate(replacement);
         EditorUtility.SetDirty(source);

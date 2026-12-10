@@ -69,6 +69,12 @@ public class ControlUI : MonoBehaviour
     {
         help.SetActive(set);
     }
+#if UNITY_WEBGL
+    internal void ToggleHelp()
+    {
+        if (help != null) Help(!help.activeSelf);
+    }
+#endif
     public void Title(bool set){
         title.SetActive(set);
     }

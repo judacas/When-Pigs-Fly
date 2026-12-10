@@ -51,7 +51,13 @@
         productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}}
       };
 
+      let finished = false;
+      const timeout = window.setTimeout(() => showFailure("Loading timed out. Reload to retry."), 120000);
+
       function showFailure(error) {
+        if (finished) return;
+        finished = true;
+        window.clearTimeout(timeout);
         progress.hidden = true;
         message.textContent = String(error);
         message.hidden = false;
@@ -63,6 +69,12 @@
       loader.onload = () => {
         createUnityInstance(canvas, config, value => { progress.value = value; })
           .then(instance => {
+            if (finished) {
+              instance.Quit().catch(console.warn);
+              return;
+            }
+            finished = true;
+            window.clearTimeout(timeout);
             status.hidden = true;
             fullscreen.hidden = !document.fullscreenEnabled;
             fullscreen.addEventListener("click", () => instance.SetFullscreen(1));

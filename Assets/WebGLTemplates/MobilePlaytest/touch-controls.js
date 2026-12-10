@@ -13,7 +13,6 @@
   let lastStickY = 0;
   const activeButtonPointers = new Map(); // pointerId -> { action, el }
   const heldCountByAction = new Map();    // action -> count
-  const toggleState = new Map();          // action -> boolean (used for Help)
 
   function isTouchCapableBrowser() {
     const maxTouch = navigator.maxTouchPoints || navigator.msMaxTouchPoints || 0;
@@ -44,7 +43,7 @@
     overlay.id = "touch-overlay";
     overlay.innerHTML = `
       <div class="tc-topbar">
-        <button class="tc-util-btn" data-action="help" data-mode="toggle" aria-label="Help">Help</button>
+        <button class="tc-util-btn" data-action="help" aria-label="Help">Help</button>
         <button class="tc-util-btn" data-action="restart" aria-label="Restart">Reset</button>
         <button class="tc-util-btn" data-action="fullRestart" aria-label="Full Restart">Start / Replay</button>
       </div>
@@ -137,7 +136,7 @@
 
   function wireButton(el) {
     const action = el.dataset.action;
-    const isToggle = el.dataset.mode === "toggle";
+    const opensHelp = action === "help";
 
     function releasePointer(pointerId) {
       const entry = activeButtonPointers.get(pointerId);
@@ -156,11 +155,8 @@
       e.preventDefault();
       e.stopPropagation();
 
-      if (isToggle) {
-        const next = !toggleState.get(action);
-        toggleState.set(action, next);
-        el.classList.toggle("toggled", next);
-        sendButton(action, next);
+      if (opensHelp) {
+        unityInstance.SendMessage(BRIDGE_OBJECT, "ToggleHelp", "");
         return;
       }
 
@@ -175,7 +171,7 @@
     });
 
     const onUp = (e) => {
-      if (isToggle) return;
+      if (opensHelp) return;
       e.preventDefault();
       e.stopPropagation();
       releasePointer(e.pointerId);
@@ -193,13 +189,12 @@
     if (overlay) {
       const knob = overlay.querySelector("#tc-stick-knob");
       if (knob) knob.style.transform = "translate3d(0, 0, 0)";
-      overlay.querySelectorAll(".pressed, .toggled").forEach((el) => {
-        el.classList.remove("pressed", "toggled");
+      overlay.querySelectorAll(".pressed").forEach((el) => {
+        el.classList.remove("pressed");
       });
     }
     activeButtonPointers.clear();
     heldCountByAction.clear();
-    toggleState.clear();
     if (unityInstance) {
       unityInstance.SendMessage(BRIDGE_OBJECT, "OnResetAll", "");
     }

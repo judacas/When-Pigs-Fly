@@ -107,6 +107,12 @@ public sealed class WebMobileGamepadBridge : MonoBehaviour
         }
     }
 
+    public void ToggleHelp(string _)
+    {
+        var settings = FindFirstObjectByType<Variables>();
+        if (settings != null) settings.ToggleWebHelp();
+    }
+
     /// <summary>Called from WebGL JS on blur/visibilitychange/pagehide/orientationchange.</summary>
     public void OnResetAll(string _ = "")
     {
@@ -199,10 +205,8 @@ public sealed class WebMobileGamepadBridge : MonoBehaviour
             case "carrot":      button = GamepadButton.West;         return true;
             case "cat":         button = GamepadButton.North;        return true;
             case "catMove":     button = GamepadButton.LeftShoulder; return true;
-            case "help":        button = GamepadButton.Select;       return true;
             case "restart":     button = GamepadButton.DpadLeft;     return true;
             case "fullRestart": button = GamepadButton.Start;        return true;
-            case "quit":        button = GamepadButton.DpadDown;     return true;
             default:            button = default;                    return false;
         }
     }
