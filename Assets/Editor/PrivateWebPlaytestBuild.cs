@@ -6,7 +6,7 @@ using UnityEditor.Build.Reporting;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
-using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 public static class PrivateWebPlaytestBuild
 {
@@ -100,6 +100,14 @@ public static class PrivateWebPlaytestBuild
             RenderSettings.ambientLight = new Color(0.60f, 0.63f, 0.68f);
             foreach (var root in scene.GetRootGameObjects())
             {
+                foreach (var scaler in root.GetComponentsInChildren<CanvasScaler>(true))
+                {
+                    // The ControlsMenu is 1920x1080 and the native canvas uses constant pixels.
+                    // Scale that layout down with the Web canvas so the HUD and help fit.
+                    scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+                    scaler.referenceResolution = new Vector2(1920, 1080);
+                    scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
+                }
                 foreach (var light in root.GetComponentsInChildren<Light>(true))
                 {
                     // The source directional light is in HDRP lux, not Built-in intensity.

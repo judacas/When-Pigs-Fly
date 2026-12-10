@@ -47,7 +47,6 @@
         <button class="tc-util-btn" data-action="help" data-mode="toggle" aria-label="Help">Help</button>
         <button class="tc-util-btn" data-action="restart" aria-label="Restart">Reset</button>
         <button class="tc-util-btn" data-action="fullRestart" aria-label="Full Restart">Start / Replay</button>
-        <button class="tc-util-btn" data-action="quit" aria-label="Menu or Quit">Esc</button>
       </div>
       <div class="tc-stick-zone" id="tc-stick-zone">
         <div class="tc-stick-knob" id="tc-stick-knob"></div>

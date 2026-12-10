@@ -30,10 +30,10 @@ html, body {
 }
 
 #game-stage {
-  /* Match the game UI reference resolution (800 x 600) in every orientation. */
+  /* Fit the authored 1920 × 1080 HUD and help artwork in every orientation. */
   width: min(100%, calc((var(--viewport-height) - var(--safe-top) - var(--safe-bottom)
-    - var(--controls-top) - var(--controls-bottom)) * 4 / 3));
-  aspect-ratio: 4 / 3;
+    - var(--controls-top) - var(--controls-bottom)) * 16 / 9));
+  aspect-ratio: 16 / 9;
   overflow: hidden;
 }
 
@@ -69,3 +69,6 @@ html, body {
   right: max(.5rem, env(safe-area-inset-right));
   z-index: 10000;
 }
+
+
+#unity-container.has-touch-controls #game-fullscreen { display: none; }
