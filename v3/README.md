@@ -13,3 +13,5 @@ This is the public change set, not a complete Unity checkout or a playable build
 The GitHub-hosted Ubuntu check runs for pushes and pull requests targeting `v3` and has read-only repository contents permission. It checks patch syntax and size, requires every patch target to have exactly one filename match under `Scripts/`, rejects pull-request changes outside the V3 overlay/CI files, and checks pull-request whitespace. It uses no secrets or self-hosted runner.
 
 This check does not have the matching Unity project or verify compilation, scenes, assets, runtime behavior, or input. Apply the patch to a clean matching Unity checkout, compile it, and verify gameplay in Unity Play Mode before treating a change as tested.
+
+See [Unity lifecycle logs](UNITY-LOGS.md) for the optional logging patch.

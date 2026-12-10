@@ -72,6 +72,33 @@ def check_overlay():
     print('Validated patch syntax, Unity script references, and overlay scope.')
 
 
+def check_logging_overlay():
+    patch = root / 'v3/structured-logging.patch'
+    if not patch.exists():
+        return
+    content = patch.read_bytes()
+    if not 0 < len(content) < 20_000 or b'GIT binary patch' in content:
+        fail('Structured logging patch must be non-empty, smaller than 20 KB, and text-only.')
+
+    script_dir = 'Assets/Scripts/Assembly-CSharp/'
+    expected = {script_dir + name for name in ('Variables.cs', 'WpfLog.cs', 'WpfLog.cs.meta')}
+    headers = re.findall(rb'^diff --git a/(\S+) b/(\S+)$', content, re.M)
+    if (len(headers) != len(expected)
+            or any(source != target for source, target in headers)
+            or {target.decode() for _, target in headers} != expected):
+        fail('Unexpected file in the structured logging patch.')
+
+    stats = subprocess.check_output(['git', 'apply', '--numstat', str(patch)], cwd=root, text=True)
+    if sorted(row.split('\t', 2)[-1] for row in stats.splitlines()) != sorted(expected):
+        fail('Unexpected patch target in the structured logging patch.')
+
+    summary = subprocess.check_output(['git', 'apply', '--summary', str(patch)], cwd=root, text=True)
+    additions = [f'create mode 100644 {script_dir}{name}' for name in ('WpfLog.cs', 'WpfLog.cs.meta')]
+    if sorted(row.strip() for row in summary.splitlines()) != sorted(additions):
+        fail('Structured logging must add the logger and its Unity metadata.')
+    print('Validated structured logging patch syntax and scope.')
+
+
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument(
     '--check-pr-scope',
@@ -82,3 +109,4 @@ if parser.parse_args().check_pr_scope:
     check_pr_scope()
 else:
     check_overlay()
+    check_logging_overlay()
