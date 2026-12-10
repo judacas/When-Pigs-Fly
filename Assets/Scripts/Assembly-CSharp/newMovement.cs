@@ -18,6 +18,11 @@ public class newMovement : MonoBehaviour
     InputAction movement, whistle, grab, carrot, cat, catMove;
     GameObject scale = null;
 
+    internal bool HasWalked { get; private set; }
+    internal bool IsCarryingPig => grabbed != null;
+    internal bool IsOnCatapult => scale != null;
+    internal bool HasRiddenCatapult { get; private set; }
+
     Animator anim;
 
     static Variables settings;
@@ -166,6 +171,10 @@ public class newMovement : MonoBehaviour
             finalVelocity = Physics.checkCircles(transform.position, finalVelocity, settings.PL_RAD);
             anim.SetBool("isMoving", finalVelocity.magnitude > 0.01);
             transform.position += finalVelocity;
+            if (inputVel.sqrMagnitude > 0 && finalVelocity.sqrMagnitude > 0)
+            {
+                HasWalked = true;
+            }
         }
         else
         {
@@ -252,6 +261,7 @@ public class newMovement : MonoBehaviour
 
     public void launch()
     {
+        HasRiddenCatapult = true;
         anim.SetTrigger("Fly");
         transform.parent = settings.currentController;
         scale = null;

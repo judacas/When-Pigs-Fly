@@ -88,7 +88,7 @@ public class Variables : MonoBehaviour
     ControlUI UI_CONTROLLER;
 
     InputAction quit, restart, fullRestart, help;
-    bool restartPressed, oldRestart, fullRestartPressed, oldFullRestart, pressedH = false;
+    bool restartPressed, oldRestart, fullRestartPressed, oldFullRestart;
     float timeStarted;
 
 
@@ -118,6 +118,7 @@ public class Variables : MonoBehaviour
         PLAYER = GameObject.Find("Player").transform;
         HAND = GameObject.Find("R_Arm_Hand_end").transform;
         UI_CONTROLLER = GameObject.Find("UIController").GetComponent<ControlUI>();
+        UI_CONTROLLER.SetSession(this);
         CAM = Camera.main;
         predictors = GameObject.Find("Predictors");
         predictors.GetComponent<Predictor>().setUp(PIGPREDACC);
@@ -231,7 +232,6 @@ public class Variables : MonoBehaviour
         UI_CONTROLLER.Help(false);
         timeStarted = -1f;
         PLAYER.position = new Vector3((currentLvl - 1) * 100 + 25, 0, 0);
-        pressedH = false;
     }
 
 
@@ -249,23 +249,11 @@ public class Variables : MonoBehaviour
 
     void Update()
     {
-        if (pressedH)
-        {
-            UI_CONTROLLER.Help(Mathf.Approximately(help.ReadValue<float>(), 1));
-        }
-        else
-        {
-            pressedH = Mathf.Approximately(help.ReadValue<float>(), 1);
-        }
         if (timeStarted != -1f && Time.time > timeStarted + TITLE_SCREEN_TIME)
         {
-            UI_CONTROLLER.Help(true);
-            // UI_CONTROLLER.Title(false);
             FullRestart();
-            UI_CONTROLLER.Title(false);
-            UI_CONTROLLER.Help(true);
-            timeStarted = -1f;
         }
+        UI_CONTROLLER.Help(Mathf.Approximately(help.ReadValue<float>(), 1));
 
         // check for quit application
         if (Mathf.Approximately(quit.ReadValue<float>(), 1))

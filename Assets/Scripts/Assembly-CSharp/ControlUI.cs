@@ -6,6 +6,8 @@ public class ControlUI : MonoBehaviour
 {
     GameObject won, lost, lives, levels, enter, title, help;
     float timeStarted;
+    FirstRunCue firstRunCue;
+    Variables session;
     // Start is called before the first frame update
     void Start()
     {
@@ -22,8 +24,9 @@ public class ControlUI : MonoBehaviour
         levels.SetActive(true);
         enter.SetActive(false);
         title.SetActive(true);
-        help.SetActive(true);
+        help.SetActive(false);
         timeStarted = Time.time;
+        firstRunCue = new FirstRunCue(transform);
     }
 
 
@@ -62,7 +65,20 @@ public class ControlUI : MonoBehaviour
         levels.SetActive(true);
         enter.SetActive(false);
         title.SetActive(true);
-        help.SetActive(true);
+    }
+
+    internal void SetSession(Variables gameSession)
+    {
+        session = gameSession;
+    }
+
+    void LateUpdate()
+    {
+        if (session != null)
+        {
+            firstRunCue.Refresh(session, !title.activeSelf && !won.activeSelf &&
+                !lost.activeSelf && !help.activeSelf);
+        }
     }
 
     public void Help(bool set)
