@@ -11,3 +11,9 @@ the older release material. Keep gameplay branches based on `unity-v3`.
 Run `python3 Tools/CI/verify-unity-project.py` after staging or committing changes
 to check the tracked Unity layout and scene metadata. Build outputs and editor
 caches are local. See [third-party notices](THIRD-PARTY-NOTICES.md).
+
+## Level 4 preview
+
+The checked-in FinalScene already contains Level 4. The Editor authoring tool
+can regenerate it from the preceding level, and the progression probe is
+available as `Level4ProgressionProbe.Begin`.
