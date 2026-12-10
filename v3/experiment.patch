@@ -1,0 +1,82 @@
+diff --git a/Assets/Scripts/Assembly-CSharp/Variables.cs b/Assets/Scripts/Assembly-CSharp/Variables.cs
+index 3f763c8321187bdb125f471f1270614c17e7f9ce..7008c6e7da05adf1fec02342026258ef4ecaf7e1 100644
+--- a/Assets/Scripts/Assembly-CSharp/Variables.cs
++++ b/Assets/Scripts/Assembly-CSharp/Variables.cs
+@@ -196,7 +196,7 @@ public class Variables : MonoBehaviour
+         {
+             return;
+         }
+-        ClearCarriedItems();
++        ClearCarriedObjects();
+         if (PLAYER.parent != currentController)
+         {
+             PLAYER.SetParent(currentController, true);
+@@ -218,7 +218,7 @@ public class Variables : MonoBehaviour
+ 
+     void FullRestart()
+     {
+-        ClearCarriedItems();
++        ClearCarriedObjects();
+         for(int i = 0; i< MAX_LVL; i++){
+             destroyLvl(i+1);
+         }
+@@ -235,16 +235,54 @@ public class Variables : MonoBehaviour
+     }
+ 
+ 
+-    void ClearCarriedItems()
++    void ClearCarriedObjects()
+     {
+-        foreach (Transform child in PLAYER)
++        if (HAND == null || PLAYER == null)
+         {
+-            if (child.GetComponent<pigController>() != null) Destroy(child.gameObject);
++            return;
++        }
++
++        Transform hand = HAND;
++        Transform player = PLAYER;
++
++        for (int i = hand.childCount - 1; i >= 0; i--)
++        {
++            Transform child = hand.GetChild(i);
++            if (child == null)
++            {
++                continue;
++            }
++
++            if (IsCarriedGameplayObject(child))
++            {
++                GameObject.Destroy(child.gameObject);
++            }
++        }
++
++        for (int i = player.childCount - 1; i >= 0; i--)
++        {
++            Transform child = player.GetChild(i);
++            if (child == null || child == hand)
++            {
++                continue;
++            }
++
++            if (IsCarriedGameplayObject(child))
++            {
++                GameObject.Destroy(child.gameObject);
++            }
+         }
+-        foreach (Transform child in HAND)
++    }
++
++    bool IsCarriedGameplayObject(Transform child)
++    {
++        if (child == null || !child.gameObject.activeInHierarchy)
+         {
+-            if (child.GetComponent<global::Carrot>() != null) Destroy(child.gameObject);
++            return false;
+         }
++
++        string name = child.name;
++        return name.StartsWith("Pig") || name.StartsWith("Carrot");
+     }
+ 
+     void Update()
