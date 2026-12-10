@@ -14,6 +14,8 @@ html, body {
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --controls-top: 0px;
   --controls-bottom: 0px;
+  --controls-left: 0px;
+  --controls-right: 0px;
   display: grid;
   place-items: center;
   position: relative;
@@ -21,8 +23,9 @@ html, body {
   width: 100%;
   height: var(--viewport-height);
   padding: calc(var(--safe-top) + var(--controls-top))
-    env(safe-area-inset-right, 0px) calc(var(--safe-bottom) + var(--controls-bottom))
-    env(safe-area-inset-left, 0px);
+    calc(env(safe-area-inset-right, 0px) + var(--controls-right))
+    calc(var(--safe-bottom) + var(--controls-bottom))
+    calc(env(safe-area-inset-left, 0px) + var(--controls-left));
 }
 
 @supports (height: 100dvh) {
@@ -70,5 +73,13 @@ html, body {
   z-index: 10000;
 }
 
+
+@media (orientation: landscape) {
+  #unity-container.has-touch-controls {
+    --controls-top: 62px;
+    --controls-left: min(172px, 25vw);
+    --controls-right: min(232px, 31vw);
+  }
+}
 
 #unity-container.has-touch-controls #game-fullscreen { display: none; }
