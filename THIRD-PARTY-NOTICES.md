@@ -8,6 +8,8 @@
   The loop here is the Ogg copy recovered from the published game.
 - Liberation Sans is distributed under the SIL Open Font License 1.1. See
   [the copyright notice and license](licenses/Liberation-SIL-OFL.txt).
+- Perfect DOS VGA 437 by Zeh Fernando is freely redistributable with its
+  [original notice](licenses/Perfect-DOS-VGA-437.txt). The font itself may not be sold.
 - Unity HDRP template assets © 2020 Unity Technologies ApS, and Unity uGUI
   assets © 2015 Unity Technologies. The
   [HDRP template notice](https://github.com/Unity-Technologies/lookdev-studio/blob/main/Third%20Party%20Notices.md)
@@ -17,6 +19,4 @@
 
 The Unity Editor supplies compiled engine shaders from the installed packages.
 The recovered copies of those shader variants and the obsolete resource
-containers that referenced them are excluded from source control. The
-debug UI uses Liberation Sans in place of the recovered Perfect DOS VGA 437
-font, whose distribution notice did not establish redistribution terms.
+containers that referenced them are excluded from source control.
