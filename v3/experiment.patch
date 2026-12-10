@@ -1,0 +1,31 @@
+diff --git a/Assets/Scripts/Assembly-CSharp/Variables.cs b/Assets/Scripts/Assembly-CSharp/Variables.cs
+index 3f763c8321187bdb125f471f1270614c17e7f9ce..fcf510cfd294ee91ea954f757f1a7a84354f4c25 100644
+--- a/Assets/Scripts/Assembly-CSharp/Variables.cs
++++ b/Assets/Scripts/Assembly-CSharp/Variables.cs
+@@ -196,13 +196,13 @@ public class Variables : MonoBehaviour
+         {
+             return;
+         }
+-        ClearCarriedItems();
+         if (PLAYER.parent != currentController)
+         {
+             PLAYER.SetParent(currentController, true);
+         }
+         destroyLvl(currentLvl);
+         LoadLvl(currentLvl);
++        ClearCarriedItems();
+         lives--;
+         if (lives < 1)
+         {
+@@ -218,10 +218,10 @@ public class Variables : MonoBehaviour
+ 
+     void FullRestart()
+     {
+-        ClearCarriedItems();
+         for(int i = 0; i< MAX_LVL; i++){
+             destroyLvl(i+1);
+         }
++        ClearCarriedItems();
+         setLvl(START_ON_LVL);
+         lives = 3;
+         UI_CONTROLLER.UpdateLives(3);
