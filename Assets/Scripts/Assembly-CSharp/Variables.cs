@@ -98,12 +98,16 @@ public class Variables : MonoBehaviour
     void Start()
     {
         quit = new InputAction("quit", binding: "<Keyboard>/escape");
+        quit.AddBinding("<Gamepad>/dpad/down");
         quit.Enable();
         restart = new InputAction("restart", binding: "<Keyboard>/r");
+        restart.AddBinding("<Gamepad>/dpad/left");
         restart.Enable();
         fullRestart = new InputAction("fullRestart", binding: "<Keyboard>/enter");
+        fullRestart.AddBinding("<Gamepad>/start");
         fullRestart.Enable();
         help = new InputAction("help", binding: "<Keyboard>/h");
+        help.AddBinding("<Gamepad>/select");
         help.Enable();
 
         currentLvl = START_ON_LVL;

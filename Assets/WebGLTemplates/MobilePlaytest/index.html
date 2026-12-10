@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{{{ PRODUCT_NAME }}}</title>
+  <link rel="stylesheet" href="playtest.css">
+  <link rel="stylesheet" href="touch-controls.css">
+  <script src="touch-controls.js" defer></script>
+</head>
+<body>
+  <main id="unity-container">
+    <canvas id="unity-canvas" width="{{{ WIDTH }}}" height="{{{ HEIGHT }}}" tabindex="0"
+            aria-label="{{{ PRODUCT_NAME }}}"></canvas>
+    <div id="launch-status" role="status">
+      <label for="game-progress">Loading {{{ PRODUCT_NAME }}}</label>
+      <progress id="game-progress" value="0" max="1"></progress>
+      <p id="launch-message" hidden></p>
+    </div>
+    <button id="game-fullscreen" hidden type="button">Full screen</button>
+  </main>
+  <script>
+    window.addEventListener("DOMContentLoaded", () => {
+      const canvas = document.getElementById("unity-canvas");
+      const status = document.getElementById("launch-status");
+      const progress = document.getElementById("game-progress");
+      const message = document.getElementById("launch-message");
+      const fullscreen = document.getElementById("game-fullscreen");
+      const build = "Build/";
+      const config = {
+#if PROGRESSIVE_ASSET_LOADING
+        primaryDataUrls: {{{ JSON.stringify(PRIMARY_DATA_FILES) }}},
+        secondaryDataUrls: {{{ JSON.stringify(SECONDARY_DATA_FILES) }}},
+#else
+        dataUrl: build + "{{{ DATA_FILENAME }}}",
+#endif
+        frameworkUrl: build + "{{{ FRAMEWORK_FILENAME }}}",
+#if USE_WASM
+        codeUrl: build + "{{{ CODE_FILENAME }}}",
+#endif
+#if SYMBOLS_FILENAME
+        symbolsUrl: build + "{{{ SYMBOLS_FILENAME }}}",
+#endif
+        streamingAssetsUrl: "StreamingAssets",
+        fullscreenElementID: "unity-container",
+        companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+        productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+        productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}}
+      };
+
+      function showFailure(error) {
+        progress.hidden = true;
+        message.textContent = String(error);
+        message.hidden = false;
+      }
+
+      const loader = document.createElement("script");
+      loader.src = build + "{{{ LOADER_FILENAME }}}";
+      loader.onerror = () => showFailure("The game loader could not be downloaded.");
+      loader.onload = () => {
+        createUnityInstance(canvas, config, value => { progress.value = value; })
+          .then(instance => {
+            status.hidden = true;
+            fullscreen.hidden = !document.fullscreenEnabled;
+            fullscreen.addEventListener("click", () => instance.SetFullscreen(1));
+            window.initUnityTouchControls(instance, document.getElementById("unity-container"));
+          })
+          .catch(showFailure);
+      };
+      document.head.appendChild(loader);
+    });
+  </script>
+</body>
+</html>

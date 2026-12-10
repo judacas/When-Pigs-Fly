@@ -288,14 +288,19 @@ public class newMovement : MonoBehaviour
 
 
         carrot = new InputAction("Carrot", binding: "<Mouse>/leftButton");
+        carrot.AddBinding("<Gamepad>/buttonWest");
 
         whistle = new InputAction("Player whistle", binding: "<Mouse>/rightButton");
+        whistle.AddBinding("<Gamepad>/buttonEast");
 
         grab = new InputAction("Grab", binding: "<Keyboard>/space");
+        grab.AddBinding("<Gamepad>/buttonSouth");
 
         cat = new InputAction("cat", binding: "<Keyboard>/e");
+        cat.AddBinding("<Gamepad>/buttonNorth");
 
         catMove = new InputAction("catMove", binding: "<Keyboard>/shift");
+        catMove.AddBinding("<Gamepad>/leftShoulder");
 
         movement.Enable();
         carrot.Enable();
