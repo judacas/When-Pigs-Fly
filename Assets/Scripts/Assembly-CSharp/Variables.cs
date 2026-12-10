@@ -100,8 +100,10 @@ public class Variables : MonoBehaviour
         quit = new InputAction("quit", binding: "<Keyboard>/escape");
         quit.Enable();
         restart = new InputAction("restart", binding: "<Keyboard>/r");
+        restart.AddBinding("<Gamepad>/dpad/left");
         restart.Enable();
         fullRestart = new InputAction("fullRestart", binding: "<Keyboard>/enter");
+        fullRestart.AddBinding("<Gamepad>/start");
         fullRestart.Enable();
         help = new InputAction("help", binding: "<Keyboard>/h");
         help.AddBinding("<Keyboard>/f1");
@@ -251,6 +253,15 @@ public class Variables : MonoBehaviour
             if (child.GetComponent<global::Carrot>() != null) Destroy(child.gameObject);
         }
     }
+
+#if UNITY_WEBGL
+    internal void ToggleWebHelp()
+    {
+        if (UI_CONTROLLER == null) return;
+        pressedH = false;
+        UI_CONTROLLER.ToggleHelp();
+    }
+#endif
 
     void Update()
     {
