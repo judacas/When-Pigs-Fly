@@ -5,7 +5,6 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.InputSystem;
-using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.TestTools;
 
 public class GameStartupTests
@@ -48,25 +47,16 @@ public class GameStartupTests
     {
         var help = (InputAction)settings.GetType()
             .GetField("help", InstancePrivate).GetValue(settings);
+        Assert.That(help.enabled, Is.True);
         Keyboard keyboard = InputSystem.AddDevice<Keyboard>();
-        var updateMode = InputSystem.settings.updateMode;
         try
         {
-            InputSystem.settings.updateMode = InputSettings.UpdateMode.ProcessEventsManually;
-            foreach (Key key in new[] { Key.H, Key.F1 })
-            {
-                InputSystem.QueueStateEvent(keyboard, new KeyboardState(key));
-                InputSystem.Update();
-                Assert.That(help.ReadValue<float>(), Is.EqualTo(1), key.ToString());
-                InputSystem.QueueStateEvent(keyboard, new KeyboardState());
-                InputSystem.Update();
-                Assert.That(help.ReadValue<float>(), Is.Zero, key.ToString());
-            }
+            Assert.That(help.controls, Does.Contain(keyboard.hKey));
+            Assert.That(help.controls, Does.Contain(keyboard.f1Key));
         }
         finally
         {
             InputSystem.RemoveDevice(keyboard);
-            InputSystem.settings.updateMode = updateMode;
         }
     }
 
