@@ -26,6 +26,8 @@ public class pigController : MonoBehaviour
         onCatapult
     }
     PigState state = PigState.still;
+    public PigState CurrentState => state;
+    public bool HasCatapultTarget { get; private set; }
 
     void Awake()
     {
@@ -203,6 +205,7 @@ public class pigController : MonoBehaviour
     {
         // transform.GetChild(0).GetComponent<Renderer>().material.SetColor("_Color", Color.red);
         state = PigState.pickedUp;
+        HasCatapultTarget = false;
         transform.SetParent(settings.PLAYER);
         transform.localPosition = new Vector3(0, 0, settings.PIG_PICKED_DIST);
         transform.localRotation = Quaternion.Euler(0, 0, 0);
@@ -229,6 +232,7 @@ public class pigController : MonoBehaviour
         launchHeight = height;
         Vector3 predictedLand = launchFrom + launchDirection.normalized * dist;
         scale = null;
+        HasCatapultTarget = false;
         // potential way to save proccessing power is if it was snapped to a scale before then check only that scale first
         // most likely it will stay on that scale, if it doesn't snap to it, then it won't snap to anything else
         // this is because no two scales are that close that with one frame it will go from one scale to the next
@@ -252,6 +256,7 @@ public class pigController : MonoBehaviour
                     launchDirection.y = 0;
                     launchDirection = launchDirection.normalized;
                     xNeeded = Physics.invGetPosition(launchDist, height, pos.y);
+                    HasCatapultTarget = true;
                     return;
                 }
             }
@@ -290,6 +295,7 @@ public class pigController : MonoBehaviour
     public void landed()
     {
         state = PigState.still;
+        HasCatapultTarget = false;
         transform.parent = settings.pigs;
         scale = null;
     }

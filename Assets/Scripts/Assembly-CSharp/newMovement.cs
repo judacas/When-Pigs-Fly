@@ -22,6 +22,37 @@ public class newMovement : MonoBehaviour
 
     static Variables settings;
 
+    public bool IsHoldingPig => grabbed != null;
+    public bool IsOnCatapult => scale != null;
+    public bool IsAimingPigAtCatapult
+    {
+        get
+        {
+            if (grabbed == null)
+            {
+                return false;
+            }
+            pigController pig = grabbed.GetComponent<pigController>();
+            return pig != null && pig.HasCatapultTarget;
+        }
+    }
+
+    public bool IsNearPig()
+    {
+        if (settings == null || settings.pigs == null)
+        {
+            return false;
+        }
+        foreach (Transform pig in settings.pigs)
+        {
+            if ((pig.position - transform.position).magnitude < settings.PL_PIG_GRAB_DIST)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
 
 
     public void Awake()
