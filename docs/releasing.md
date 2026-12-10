@@ -25,7 +25,7 @@ Use Unity 6000.6.6f1 with Mac Build Support, a usable graphics session for Play 
 Tools/CI/prepare-macos-release.sh v3.0.0-beta.1 <full-reviewed-sha> /absolute/path/to/new-candidate
 ```
 
-The output includes the app, ZIP, checksum and JSON metadata. Launch and playtest the candidate before publication. Signing and notarization are separate steps if the distribution target requires them. Run the same release checks on the final signed distributable, and generate metadata for those final bytes.
+The output includes the ZIP, checksum, JSON metadata and Unity logs. The ZIP includes the app and the repository license notices. The build uses a separate checkout of the selected commit. Launch and playtest the candidate before publication. Signing and notarization are separate steps if the distribution target requires them. Run the same release checks on the final signed distributable, and generate metadata for those final bytes.
 
 ## CI and build trust
 

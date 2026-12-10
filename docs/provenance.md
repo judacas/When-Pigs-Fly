@@ -3,7 +3,7 @@
 | Line | Source of record | What survived |
 | --- | --- | --- |
 | V1 | [Historical public checkout](https://github.com/judacas/When-Pigs-Fly/tree/1a3575151c1fd09c2b4545b58a75a5b3952ce9ba) and the [original project page](https://when-pigs-fly.itch.io/when-pigs-fly) | Early project material and credits. Confirm the exact V1 submission or build before identifying or distributing an archive as V1. |
-| V2 | [`v2` branch](https://github.com/judacas/When-Pigs-Fly/tree/v2) and [`v2.0.0` release](https://github.com/judacas/When-Pigs-Fly/releases/tag/v2.0.0) | Surviving public Windows ZIP, SHA-256 `97ed8a73660492c0cdca25312b303aebf73a2ac37fb5938642980fd4dc61304b`. The exact judging upload could not be independently recovered. |
+| V2 | [V2 snapshot](https://github.com/judacas/When-Pigs-Fly/tree/7e42b1212741e9fcc8ed1715945d82c0094adb71) and [`v2.0.0` release](https://github.com/judacas/When-Pigs-Fly/releases/tag/v2.0.0) | Surviving public Windows ZIP, SHA-256 `97ed8a73660492c0cdca25312b303aebf73a2ac37fb5938642980fd4dc61304b`. The exact judging upload could not be independently recovered. |
 | V3 | [`v3` overlay](https://github.com/judacas/When-Pigs-Fly/tree/v3), [source preview](https://github.com/judacas/When-Pigs-Fly/releases/tag/v3.0.0-alpha.1) and [editable source](https://github.com/judacas/When-Pigs-Fly/tree/76a706b7513e74ea573806cc471827383056f4b5) | The source preview is an overlay. The later editable source contains the recovered Unity asset tree and the font fixes. |
 
 ## Rights to resolve before a new release

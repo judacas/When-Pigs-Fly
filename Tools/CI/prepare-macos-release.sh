@@ -25,14 +25,36 @@ esac
 output="$parent/$(basename "$output")"
 
 Tools/CI/check-release-source.sh "$tag" "$commit"
-python3 Tools/CI/verify-unity-project.py
 mkdir "$output"
+scratch=$(mktemp -d)
+checkout="$scratch/source"
+cleanup() {
+  status=$?
+  cd "$root"
+  if [[ -d "$checkout/Logs" ]]; then
+    ditto "$checkout/Logs" "$output/Logs" || true
+  fi
+  if [[ -d "$checkout" ]]; then
+    git worktree remove --force "$checkout" || true
+  fi
+  if [[ -n "${package:-}" ]]; then rm -rf -- "$package"; fi
+  rmdir "$scratch" || true
+  exit "$status"
+}
+trap cleanup EXIT
+git worktree add --quiet --detach "$checkout" "$commit"
+cd "$checkout"
+python3 Tools/CI/verify-unity-project.py
 Tools/CI/run-unity-tests.sh EditMode
 Tools/CI/run-unity-tests.sh PlayMode
-bundle="$output/When Pigs Fly.app"
+package="$scratch/When Pigs Fly"
+mkdir "$package"
+cp LICENSE.md THIRD-PARTY-NOTICES.md "$package/"
+cp -R licenses "$package/"
+bundle="$package/When Pigs Fly.app"
 artifact="When-Pigs-Fly-$tag-macos.zip"
 Tools/CI/build-macos.sh "$bundle"
-ditto -c -k --keepParent "$bundle" "$output/$artifact"
+ditto -c -k --keepParent "$package" "$output/$artifact"
 python3 Tools/CI/release-metadata.py --tag "$tag" --commit "$commit" --target macos \
   --build-environment "macOS $(sw_vers -productVersion), $(uname -m) host, Mac Build Support, BuildOptions.None" \
   --output "$output/metadata" "$output/$artifact"

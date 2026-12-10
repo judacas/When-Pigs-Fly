@@ -16,12 +16,19 @@ if [[ "$commit" != "$(git rev-parse HEAD)" ]]; then
   echo "The reviewed full SHA must be the checked-out commit." >&2
   exit 2
 fi
+upstream=https://github.com/judacas/When-Pigs-Fly.git
+main_ref=$(git ls-remote --exit-code --refs "$upstream" refs/heads/main | cut -f1)
+git fetch --quiet --no-tags "$upstream" refs/heads/main
+if ! git merge-base --is-ancestor "$commit" "$main_ref"; then
+  echo "The release commit must be in protected main history." >&2
+  exit 2
+fi
 player_version=$(git show HEAD:ProjectSettings/ProjectSettings.asset | awk '$1 == "bundleVersion:" { print $2 }')
 if [[ "$player_version" != "$expected_version" ]]; then
   echo "Unity player version is $player_version. Set it to $expected_version in the release PR." >&2
   exit 2
 fi
-if git ls-remote --exit-code --refs origin "refs/tags/$tag" >/dev/null; then
+if git ls-remote --exit-code --refs "$upstream" "refs/tags/$tag" >/dev/null; then
   echo "The tag $tag already exists." >&2
   exit 2
 else

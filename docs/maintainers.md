@@ -4,7 +4,7 @@ Daniel Carvajal owns merge, release and permission decisions. Use GitHub Issues 
 
 ## Development branch
 
-Use protected `main` for new PRs and release candidates. The previous default is protected at `archive/main-v1-v2`. The transitional `trunk` remains available for existing links. Pin historical references to their commit IDs or tags.
+Use protected `develop` to integrate feature and fix PRs. Review promotion to protected `main` separately and build release candidates from reviewed commits that reach `main`. The previous default is preserved at commit `1a3575151c1fd09c2b4545b58a75a5b3952ce9ba`. Pin historical references to their commit IDs or tags.
 
 Keep squash-only PRs, linear history, resolved threads and zero mandatory independent approvals while solo. Protect historical refs and automatically delete eligible merged branches. Keep maintenance branches for specific support needs.
 

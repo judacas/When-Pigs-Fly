@@ -23,7 +23,19 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
+          fetch-depth: 0
           persist-credentials: false
+      - name: Select the reviewed main commit
+        env:
+          RELEASE_COMMIT: ${{ inputs.release_commit }}
+        shell: bash
+        run: |
+          if [[ ! "$RELEASE_COMMIT" =~ ^[0-9a-f]{40}$ ]] ||
+             ! git merge-base --is-ancestor "$RELEASE_COMMIT" "$GITHUB_SHA"; then
+            echo "Select a full commit SHA in main history." >&2
+            exit 2
+          fi
+          git checkout --detach "$RELEASE_COMMIT"
       - name: Check project integrity
         run: python3 Tools/CI/verify-unity-project.py
       - name: Check commit, player version and tag availability

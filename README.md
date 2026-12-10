@@ -10,7 +10,7 @@ A Unity game about launching pigs, by Daniel Carvajal. Model work is credited to
 
 ## Develop
 
-Use [`main`](https://github.com/judacas/When-Pigs-Fly/tree/main) for development. This checkout contains the full V3 Unity project. In Unity Hub, add its root using Editor **6000.6.6f1**, then open `Assets/Scenes/FinalScene.unity` and enter Play Mode. Press H in the game for controls.
+Use [`develop`](https://github.com/judacas/When-Pigs-Fly/tree/develop) for contributions. Future releases come from reviewed commits on `main`. This checkout contains the full V3 Unity project. In Unity Hub, add its root using Editor **6000.6.6f1**, then open `Assets/Scenes/FinalScene.unity` and enter Play Mode. Press H in the game for controls.
 
 Run `python3 Tools/CI/verify-unity-project.py` from the repository root after staging changes. See [Contributing](CONTRIBUTING.md) and the [Unity guide](docs/unity.md) for the test, playtest and review steps.
 
