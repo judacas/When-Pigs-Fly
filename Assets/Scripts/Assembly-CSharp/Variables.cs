@@ -104,6 +104,7 @@ public class Variables : MonoBehaviour
         fullRestart = new InputAction("fullRestart", binding: "<Keyboard>/enter");
         fullRestart.Enable();
         help = new InputAction("help", binding: "<Keyboard>/h");
+        help.AddBinding("<Keyboard>/f1");
         help.Enable();
 
         currentLvl = START_ON_LVL;
@@ -153,6 +154,7 @@ public class Variables : MonoBehaviour
                 TIME_TO_DELETE_LVL = Time.time + LVL_DELETE_DELAY;
             }
             LoadLvl(lvl);
+            WpfLog.Emit("level_loaded", currentLvl, lives);
         }
     }
 
@@ -201,9 +203,11 @@ public class Variables : MonoBehaviour
         {
             PLAYER.SetParent(currentController, true);
         }
+        PLAYER.GetComponent<newMovement>().finalVelocity = Vector3.zero;
         destroyLvl(currentLvl);
         LoadLvl(currentLvl);
         lives--;
+        WpfLog.Emit("life_lost", currentLvl, lives);
         if (lives < 1)
         {
             UI_CONTROLLER.Lost();
@@ -232,6 +236,7 @@ public class Variables : MonoBehaviour
         timeStarted = -1f;
         PLAYER.position = new Vector3((currentLvl - 1) * 100 + 25, 0, 0);
         pressedH = false;
+        WpfLog.Emit("run_reset", currentLvl, lives);
     }
 
 
