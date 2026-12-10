@@ -1,7 +1,13 @@
-# When-Pigs-Fly-v-2.0
- 
-If you want to just play the game then download the WhenPigsFly.zip file (You can download the files individually if you want but just safer to download the zip)
-To see the code or 3d models you can either download their respective zip files (source code & source FBX)
-or open up their respective folders (scripts & FBXs)
-in game instructions available by pressing h for help
-Everything made by me except for sound and FBXs (I do have the skill to make the FBXs and did assist in the making of them but my partner Bisho Pramanik was the one who made those)
+# When Pigs Fly Unity source
+
+Open this checkout at its root in Unity 6000.6.6f1. Unity Package Manager
+resolves the dependencies in `Packages/manifest.json`. Open
+`Assets/Scenes/FinalScene.unity` and enter Play Mode.
+
+This project carries the V3 gameplay updates through the victory restart guard.
+The public `v3` branch carries the source overlay, and `main` and `v2` carry
+the older release material. Keep gameplay branches based on `unity-v3`.
+
+Run `python3 Tools/CI/verify-unity-project.py` after staging or committing changes
+to check the tracked Unity layout and scene metadata. Build outputs and editor
+caches are local. See [third-party notices](THIRD-PARTY-NOTICES.md).
