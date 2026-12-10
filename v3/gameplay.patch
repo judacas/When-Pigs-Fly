@@ -89,7 +89,7 @@ index 924c774c44c8314346d361bf374b9bbab3000d8d..1f3d23ec33b75663af5847134609aed2
          }
      }
  
-@@ -191,6 +192,12 @@ public class Variables : MonoBehaviour
+@@ -191,6 +192,13 @@ public class Variables : MonoBehaviour
  
      void Restart()
      {
@@ -99,6 +99,7 @@ index 924c774c44c8314346d361bf374b9bbab3000d8d..1f3d23ec33b75663af5847134609aed2
 +        {
 +            PLAYER.SetParent(currentController, true);
 +        }
++        PLAYER.GetComponent<newMovement>().finalVelocity = Vector3.zero;
          destroyLvl(currentLvl);
          LoadLvl(currentLvl);
          lives--;
