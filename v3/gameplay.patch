@@ -89,14 +89,11 @@ index 924c774c44c8314346d361bf374b9bbab3000d8d..1f3d23ec33b75663af5847134609aed2
          }
      }
  
-@@ -191,6 +192,15 @@ public class Variables : MonoBehaviour
+@@ -191,6 +192,12 @@ public class Variables : MonoBehaviour
  
      void Restart()
      {
-+        if (lives < 1)
-+        {
-+            return;
-+        }
++        if (lives < 1 || PLAYER.position.x >= MAX_LVL * 100f) return;
 +        ClearCarriedItems();
 +        if (PLAYER.parent != currentController)
 +        {
