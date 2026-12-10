@@ -153,6 +153,7 @@ public class Variables : MonoBehaviour
                 TIME_TO_DELETE_LVL = Time.time + LVL_DELETE_DELAY;
             }
             LoadLvl(lvl);
+            WpfLog.Emit("level_loaded", currentLvl, lives);
         }
     }
 
@@ -204,6 +205,7 @@ public class Variables : MonoBehaviour
         destroyLvl(currentLvl);
         LoadLvl(currentLvl);
         lives--;
+        WpfLog.Emit("life_lost", currentLvl, lives);
         if (lives < 1)
         {
             UI_CONTROLLER.Lost();
@@ -232,6 +234,7 @@ public class Variables : MonoBehaviour
         timeStarted = -1f;
         PLAYER.position = new Vector3((currentLvl - 1) * 100 + 25, 0, 0);
         pressedH = false;
+        WpfLog.Emit("run_reset", currentLvl, lives);
     }
 
 
