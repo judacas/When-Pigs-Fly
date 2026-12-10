@@ -2,14 +2,15 @@
 
 Daniel Carvajal owns merge, release and permission decisions. Use GitHub Issues for work and PRs for review and evidence. Discuss user questions in Discussions and keep vulnerability reports private. A linked GitHub Project can show Issues as a board. Create it as the repository owner, set Status options to Backlog, Ready, In Progress, Review and Done, and move items manually. Disable template workflows that change item status automatically. GitHub CLI Project setup requires the project scope.
 
-## Branch transition
+## Development branch
 
-1. Review the bootstrap PR against `trunk`. Check that the archived default `main`, historical branches and release tags still point to their recorded commits.
-2. Verify the stable `Unity project integrity` check on a docs-only PR and on an external fork PR. Use a harmless documentation edit against a base branch that already contains the workflow. GitHub may require the maintainer to approve the fork's first workflow run. Verify it runs with no secrets on a GitHub-hosted runner and record links.
-3. Require that check from GitHub Actions on `trunk` after verification. Keep PRs, resolved threads, squash-only merges, linear history, and zero mandatory independent reviews while solo. Confirm deletion and force pushes are disabled for protected refs. Use automatic deletion for eligible merged branches.
-4. After Daniel approves the bootstrap and confirms required-check behavior, choose the cutover with him. Change the default to the verified protected branch. Renaming historical `main` later requires an explicit archival ref, link and GitHub redirect plan. Add the new canonical name to the CI push filter and protection before directing contributions there.
+Use protected `main` for new PRs and release candidates. The previous default is protected at `archive/main-v1-v2`. The transitional `trunk` remains available for existing links. Pin historical references to their commit IDs or tags.
 
-Keep maintenance and release branches for specific support needs. Keep historical links on pinned refs. For releases follow [release engineering](releasing.md).
+Keep squash-only PRs, linear history, resolved threads and zero mandatory independent approvals while solo. Protect historical refs and automatically delete eligible merged branches. Keep maintenance branches for specific support needs.
+
+Before requiring the `Unity project integrity` status check, verify a PR from an external fork. Review the first-time contributor workflow approval when GitHub requests one. Link the fork run in [issue #21](https://github.com/judacas/When-Pigs-Fly/issues/21), which also records the docs-only and development-branch runs. Then require that check from GitHub Actions.
+
+Follow [release engineering](releasing.md) for candidate builds and publication.
 
 ## Publishing and permissions
 

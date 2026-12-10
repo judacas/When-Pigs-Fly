@@ -2,7 +2,7 @@
 
 Daniel reviews rights, candidate, tag and publication. Keep existing archives and their provenance as described in [Release and asset provenance](provenance.md). Confirm redistribution rights for every included asset and notice before preparing a public build.
 
-1. Choose the reviewed commit on the protected development line. Record the full SHA, Unity Editor and revision, package lock, target and modules, build options, operating system and toolchain. Make any version or release-note change in a PR first.
+1. Choose the reviewed commit on protected `main`. Record the full SHA, Unity Editor and revision, package lock, target and modules, build options, operating system and toolchain. Make any version or release-note change in a PR first.
 2. Build from a fresh checkout pinned to that SHA. Use Unity Build Profiles for the selected platform. Set the exact player version in the release PR and record the relevant Unity profile and architecture. The local script below builds a macOS candidate using the checked-in Editor entry point. Run tests, launch each target build, and record smoke evidence before describing platform support.
 3. Archive each player separately with stable names such as `When-Pigs-Fly-v3.0.0-beta.1-macos.zip`. Include applicable notices and record metadata and SHA-256 for the final distributable files:
 

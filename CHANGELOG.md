@@ -3,7 +3,7 @@
 ## Unreleased
 
 - Add contributor documentation, versioned Unity validation and a release checklist.
-- Prepare the complete Unity V3 project for development on `trunk`.
+- Make the complete Unity V3 project the default development branch on `main`.
 
 ## v3.0.0-alpha.1
 
