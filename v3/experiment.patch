@@ -1,0 +1,444 @@
+diff --git a/Assets/Scripts/Assembly-CSharp/Variables.cs b/Assets/Scripts/Assembly-CSharp/Variables.cs
+index 3f763c8321187bdb125f471f1270614c17e7f9ce..8e10fb42b263dfcc18c05fefa6494068715a9242 100644
+--- a/Assets/Scripts/Assembly-CSharp/Variables.cs
++++ b/Assets/Scripts/Assembly-CSharp/Variables.cs
+@@ -88,7 +88,7 @@ public class Variables : MonoBehaviour
+     ControlUI UI_CONTROLLER;
+ 
+     InputAction quit, restart, fullRestart, help;
+-    bool restartPressed, oldRestart, fullRestartPressed, oldFullRestart, pressedH = false;
++    bool restartPressed, oldRestart, fullRestartPressed, oldFullRestart;
+     float timeStarted;
+ 
+ 
+@@ -118,6 +118,7 @@ public class Variables : MonoBehaviour
+         PLAYER = GameObject.Find("Player").transform;
+         HAND = GameObject.Find("R_Arm_Hand_end").transform;
+         UI_CONTROLLER = GameObject.Find("UIController").GetComponent<ControlUI>();
++        UI_CONTROLLER.SetSession(this);
+         CAM = Camera.main;
+         predictors = GameObject.Find("Predictors");
+         predictors.GetComponent<Predictor>().setUp(PIGPREDACC);
+@@ -231,7 +232,6 @@ public class Variables : MonoBehaviour
+         UI_CONTROLLER.Help(false);
+         timeStarted = -1f;
+         PLAYER.position = new Vector3((currentLvl - 1) * 100 + 25, 0, 0);
+-        pressedH = false;
+     }
+ 
+ 
+@@ -249,23 +249,11 @@ public class Variables : MonoBehaviour
+ 
+     void Update()
+     {
+-        if (pressedH)
+-        {
+-            UI_CONTROLLER.Help(Mathf.Approximately(help.ReadValue<float>(), 1));
+-        }
+-        else
+-        {
+-            pressedH = Mathf.Approximately(help.ReadValue<float>(), 1);
+-        }
+         if (timeStarted != -1f && Time.time > timeStarted + TITLE_SCREEN_TIME)
+         {
+-            UI_CONTROLLER.Help(true);
+-            // UI_CONTROLLER.Title(false);
+             FullRestart();
+-            UI_CONTROLLER.Title(false);
+-            UI_CONTROLLER.Help(true);
+-            timeStarted = -1f;
+         }
++        UI_CONTROLLER.Help(Mathf.Approximately(help.ReadValue<float>(), 1));
+ 
+         // check for quit application
+         if (Mathf.Approximately(quit.ReadValue<float>(), 1))
+diff --git a/Assets/Editor/FirstRunGuidanceSmoke.cs b/Assets/Editor/FirstRunGuidanceSmoke.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..e8f24c01bb59c7f9856e8be20f5fb4e7c9eceacd
+--- /dev/null
++++ b/Assets/Editor/FirstRunGuidanceSmoke.cs
+@@ -0,0 +1,182 @@
++using System;
++using System.Collections.Generic;
++using System.IO;
++using UnityEditor;
++using UnityEditor.SceneManagement;
++using UnityEngine;
++using UnityEngine.InputSystem;
++using UnityEngine.InputSystem.LowLevel;
++using UnityEngine.UI;
++
++// Run via -executeMethod FirstRunGuidanceSmoke.Run without -quit.
++public static class FirstRunGuidanceSmoke
++{
++    const string Pending = "FirstRunGuidanceSmoke.Pending";
++    static Keyboard keyboard;
++    static IEnumerator<(Func<bool> ready, string description)> steps;
++    static double deadline;
++
++    public static void Run()
++    {
++        var scene = Array.Find(EditorBuildSettings.scenes, entry => entry.enabled);
++        if (scene == null || scene.path != "Assets/Scenes/FinalScene.unity")
++        {
++            throw new InvalidOperationException("FinalScene must be the game's build entry point.");
++        }
++
++        EditorSceneManager.OpenScene(scene.path);
++        SessionState.SetBool(Pending, true);
++        if (!Application.isBatchMode && Environment.GetEnvironmentVariable("PIGS_GUIDANCE_CAPTURE") != null)
++        {
++            EditorApplication.ExecuteMenuItem("Window/General/Game");
++        }
++        EditorApplication.EnterPlaymode();
++    }
++
++    [InitializeOnLoadMethod]
++    static void ResumeAfterReload()
++    {
++        if (!SessionState.GetBool(Pending, false))
++        {
++            return;
++        }
++        EditorApplication.playModeStateChanged += Begin;
++    }
++
++    static void Begin(PlayModeStateChange state)
++    {
++        if (state != PlayModeStateChange.EnteredPlayMode)
++        {
++            return;
++        }
++
++        SessionState.EraseBool(Pending);
++        EditorApplication.playModeStateChanged -= Begin;
++        keyboard = InputSystem.AddDevice<Keyboard>();
++        steps = CheckGuidance().GetEnumerator();
++        EditorApplication.update += Advance;
++    }
++
++    static void Advance()
++    {
++        try
++        {
++            if (deadline != 0 && !steps.Current.ready())
++            {
++                if (EditorApplication.timeSinceStartup > deadline)
++                {
++                    throw new TimeoutException(steps.Current.description);
++                }
++                return;
++            }
++            if (deadline != 0)
++            {
++                Debug.Log("PIGS_GUIDANCE PASS " + steps.Current.description);
++            }
++            if (steps.MoveNext())
++            {
++                deadline = EditorApplication.timeSinceStartup + 20;
++                return;
++            }
++            Finish(0);
++        }
++        catch (Exception error)
++        {
++            Debug.LogException(error);
++            Finish(1);
++        }
++    }
++
++    static void Finish(int code)
++    {
++        EditorApplication.update -= Advance;
++        InputSystem.RemoveDevice(keyboard);
++        Debug.Log("PIGS_GUIDANCE " + (code == 0 ? "PASSED" : "FAILED"));
++        EditorApplication.Exit(code);
++    }
++
++    static IEnumerable<(Func<bool>, string)> CheckGuidance()
++    {
++        var hud = UnityEngine.Object.FindFirstObjectByType<ControlUI>().transform;
++        var session = UnityEngine.Object.FindFirstObjectByType<Variables>();
++        yield return (() => hud.Find("First Run Cue") != null, "runtime HUD created");
++        var cue = hud.Find("First Run Cue").gameObject;
++        var controls = hud.Find("ControlsMenu").gameObject;
++        var title = hud.Find("TitleScreenAnim").gameObject;
++        var next = cue.transform.Find("Next Action").GetComponent<Text>();
++        Require(title.activeSelf && !cue.activeSelf && !controls.activeSelf, "Title should open without overlapping help.");
++        yield return (() => cue.activeSelf && next.text.Contains("WASD"), "movement cue appears after the title");
++        Require(cue.transform.Find("Objective").GetComponent<Text>().text.Contains("Cross the forest"), "Objective is missing.");
++        Require(!next.raycastTarget && !cue.GetComponent<Image>().raycastTarget, "Cue must leave gameplay input available.");
++
++        var capture = Environment.GetEnvironmentVariable("PIGS_GUIDANCE_CAPTURE");
++        if (!string.IsNullOrEmpty(capture))
++        {
++            float captureTime = Time.time + 0.7f;
++            yield return (() => Time.time >= captureTime, "opening camera settles");
++            var previousWrite = File.GetLastWriteTimeUtc(capture);
++            ScreenCapture.CaptureScreenshot(capture);
++            yield return (() => File.GetLastWriteTimeUtc(capture) > previousWrite, "rendered opening cue captured");
++        }
++
++        Press(Key.H);
++        yield return (() => controls.activeSelf && !cue.activeSelf, "hold H opens only the controls menu");
++        Press();
++        yield return (() => cue.activeSelf && !controls.activeSelf, "release H restores the cue");
++
++        var player = session.PLAYER;
++        var movement = player.GetComponent<newMovement>();
++        var spawn = player.position;
++        Press(Key.D);
++        yield return (() => player.position.x > spawn.x + 0.1f && next.text.Contains("pick it up"), "movement advances to pig pickup");
++        Press(Key.Space);
++        var missedGrab = Time.fixedTime + 0.1f;
++        yield return (() => Time.fixedTime > missedGrab, "out-of-range Space processed");
++        Require(next.text.Contains("pick it up"), "An unsuccessful grab advanced the cue.");
++
++        Press();
++        var released = Time.fixedTime + 0.1f;
++        yield return (() => Time.fixedTime > released, "Space released before pickup");
++
++        // Stage the short interactions near their objects. Input and collisions still use the scene's normal paths.
++        var pig = session.pigs.GetChild(0);
++        player.position = pig.position + Vector3.left * (session.PL_PIG_GRAB_DIST * 0.7f);
++        movement.finalVelocity = Vector3.zero;
++        Press(Key.Space);
++        yield return (() => pig.parent == player && next.text.Contains("toss your pig"), "successful Space pickup shows the toss cue");
++        Press();
++        released = Time.fixedTime + 0.1f;
++        yield return (() => Time.fixedTime > released, "Space released before toss");
++        Press(Key.Space);
++        yield return (() => pig.parent != player && next.text.Contains("pick it up"), "Space toss returns to pickup while pads are empty");
++        Press();
++        yield return (() => pig.parent == session.pigs, "tossed pig lands");
++
++        var catapult = session.catapults.GetChild(0).GetComponent<launcher>();
++        pig.GetComponent<pigController>().claimScale(catapult.rScale);
++        yield return (() => next.text.Contains("before climbing on"), "a weighted pad prompts carrying a pig");
++        var secondPig = session.pigs.GetChild(0);
++        player.position = secondPig.position + Vector3.left * (session.PL_PIG_GRAB_DIST * 0.7f);
++        Press(Key.Space);
++        yield return (() => secondPig.parent == player && next.text.Contains("press E"), "carrying a pig to the lowered pad prompts E");
++        player.position = Vector3.ProjectOnPlane(catapult.rScale.transform.position, Vector3.up);
++        Press(Key.E);
++        yield return (() => player.parent == catapult.rScale.transform && next.text.Contains("opposite pad"), "E boards the pad and shows launch guidance");
++
++        // Arrange the counterweight directly to exercise the actual catapult launch independent of aim.
++        Press();
++        var counterweight = session.pigs.GetChild(0);
++        counterweight.GetComponent<pigController>().claimScale(catapult.lScale);
++        yield return (() => catapult.launching == player.gameObject && !cue.activeSelf, "first actual player launch dismisses the cue");
++    }
++
++    static void Press(params Key[] keys) => InputSystem.QueueStateEvent(keyboard, new KeyboardState(keys));
++
++    static void Require(bool condition, string message)
++    {
++        if (!condition)
++        {
++            throw new InvalidOperationException(message);
++        }
++    }
++}
+diff --git a/Assets/Editor/FirstRunGuidanceSmoke.cs.meta b/Assets/Editor/FirstRunGuidanceSmoke.cs.meta
+new file mode 100644
+index 0000000000000000000000000000000000000000..55708011279dd4e7d2377c9a256031fb120a4811
+--- /dev/null
++++ b/Assets/Editor/FirstRunGuidanceSmoke.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 63639399eca484c1da1650c09a3810e2
+\ No newline at end of file
+diff --git a/Assets/Scripts/Assembly-CSharp/ControlUI.cs b/Assets/Scripts/Assembly-CSharp/ControlUI.cs
+index e75a3546a4f0bad3399cd5c3293b8db2a9a226ab..a5a50c1eb87fc58e75e65fc7944f304986a01366 100644
+--- a/Assets/Scripts/Assembly-CSharp/ControlUI.cs
++++ b/Assets/Scripts/Assembly-CSharp/ControlUI.cs
+@@ -6,6 +6,8 @@ public class ControlUI : MonoBehaviour
+ {
+     GameObject won, lost, lives, levels, enter, title, help;
+     float timeStarted;
++    FirstRunCue firstRunCue;
++    Variables session;
+     // Start is called before the first frame update
+     void Start()
+     {
+@@ -22,8 +24,9 @@ public class ControlUI : MonoBehaviour
+         levels.SetActive(true);
+         enter.SetActive(false);
+         title.SetActive(true);
+-        help.SetActive(true);
++        help.SetActive(false);
+         timeStarted = Time.time;
++        firstRunCue = new FirstRunCue(transform);
+     }
+ 
+ 
+@@ -62,7 +65,20 @@ public class ControlUI : MonoBehaviour
+         levels.SetActive(true);
+         enter.SetActive(false);
+         title.SetActive(true);
+-        help.SetActive(true);
++    }
++
++    internal void SetSession(Variables gameSession)
++    {
++        session = gameSession;
++    }
++
++    void LateUpdate()
++    {
++        if (session != null)
++        {
++            firstRunCue.Refresh(session, !title.activeSelf && !won.activeSelf &&
++                !lost.activeSelf && !help.activeSelf);
++        }
+     }
+ 
+     public void Help(bool set)
+diff --git a/Assets/Scripts/Assembly-CSharp/FirstRunCue.cs b/Assets/Scripts/Assembly-CSharp/FirstRunCue.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..7c332c3abc964f78b07bef3407c5d4f3ecf1c6f8
+--- /dev/null
++++ b/Assets/Scripts/Assembly-CSharp/FirstRunCue.cs
+@@ -0,0 +1,97 @@
++using UnityEngine;
++using UnityEngine.UI;
++
++internal sealed class FirstRunCue
++{
++    readonly RectTransform panel;
++    readonly Text nextAction;
++
++    public FirstRunCue(Transform hud)
++    {
++        var card = new GameObject("First Run Cue", typeof(RectTransform), typeof(Image),
++            typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
++        card.layer = hud.gameObject.layer;
++        panel = (RectTransform)card.transform;
++        panel.SetParent(hud, false);
++        panel.anchorMin = panel.anchorMax = panel.pivot = Vector2.zero;
++        panel.anchoredPosition = new Vector2(18, 18);
++
++        var background = card.GetComponent<Image>();
++        background.color = new Color32(34, 27, 21, 242);
++        background.raycastTarget = false;
++
++        var layout = card.GetComponent<VerticalLayoutGroup>();
++        layout.padding = new RectOffset(16, 16, 12, 12);
++        layout.spacing = 4;
++        layout.childControlWidth = layout.childControlHeight = true;
++        layout.childForceExpandHeight = false;
++        card.GetComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
++
++        var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
++        var goal = AddText("Objective", font, 20, new Color32(255, 221, 160, 255));
++        goal.fontStyle = FontStyle.Bold;
++        goal.text = "Cross the forest on pig-powered catapults.";
++        nextAction = AddText("Next Action", font, 20, Color.white);
++        AddText("Controls Shortcut", font, 15, new Color32(235, 219, 199, 255))
++            .text = "Hold H for all controls";
++        card.SetActive(false);
++    }
++
++    public void Refresh(Variables session, bool playing)
++    {
++        var player = session.PLAYER.GetComponent<newMovement>();
++        bool visible = playing && !player.HasRiddenCatapult;
++        panel.gameObject.SetActive(visible);
++        if (!visible)
++        {
++            return;
++        }
++
++        float width = Mathf.Clamp(((RectTransform)panel.parent).rect.width - 36, 1, 530);
++        panel.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
++        nextAction.text = GetAction(player, session.catapults);
++    }
++
++    static string GetAction(newMovement player, Transform catapults)
++    {
++        if (player.IsOnCatapult)
++        {
++            return player.IsCarryingPig
++                ? "Face the opposite pad and press Space to toss your pig."
++                : "A pig on the opposite pad launches you. Press E to hop off and get one.";
++        }
++
++        if (!player.HasWalked)
++        {
++            return "Use WASD or the arrow keys to move.";
++        }
++
++        foreach (Transform catapult in catapults)
++        {
++            var launch = catapult.GetComponent<launcher>();
++            if (launch.currentState != launcher.State.None && launch.loaded != null)
++            {
++                return player.IsCarryingPig
++                    ? "Bring your pig to a lowered pad and press E to climb on."
++                    : "Pick up a pig with Space before climbing on.";
++            }
++        }
++
++        return player.IsCarryingPig
++            ? "Aim at a catapult pad. Press Space again to toss your pig."
++            : "Walk up to a pig and press Space to pick it up.";
++    }
++
++    Text AddText(string name, Font font, int size, Color color)
++    {
++        var row = new GameObject(name, typeof(RectTransform), typeof(Text));
++        row.layer = panel.gameObject.layer;
++        row.transform.SetParent(panel, false);
++        var label = row.GetComponent<Text>();
++        label.font = font;
++        label.fontSize = size;
++        label.color = color;
++        label.raycastTarget = false;
++        return label;
++    }
++}
+diff --git a/Assets/Scripts/Assembly-CSharp/FirstRunCue.cs.meta b/Assets/Scripts/Assembly-CSharp/FirstRunCue.cs.meta
+new file mode 100644
+index 0000000000000000000000000000000000000000..d8f04f03b9643212b7af6d8b980c39b7c9ae2b49
+--- /dev/null
++++ b/Assets/Scripts/Assembly-CSharp/FirstRunCue.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 6c60d162500a44dcfab08eaab67b4880
+\ No newline at end of file
+diff --git a/Assets/Scripts/Assembly-CSharp/newMovement.cs b/Assets/Scripts/Assembly-CSharp/newMovement.cs
+index 3803c96950d8501bd4453077485f77ee938275c7..6178cc51f0d9b392f09a1b14bf75e689a9fd7135 100644
+--- a/Assets/Scripts/Assembly-CSharp/newMovement.cs
++++ b/Assets/Scripts/Assembly-CSharp/newMovement.cs
+@@ -18,6 +18,11 @@ public class newMovement : MonoBehaviour
+     InputAction movement, whistle, grab, carrot, cat, catMove;
+     GameObject scale = null;
+ 
++    internal bool HasWalked { get; private set; }
++    internal bool IsCarryingPig => grabbed != null;
++    internal bool IsOnCatapult => scale != null;
++    internal bool HasRiddenCatapult { get; private set; }
++
+     Animator anim;
+ 
+     static Variables settings;
+@@ -166,6 +171,10 @@ public class newMovement : MonoBehaviour
+             finalVelocity = Physics.checkCircles(transform.position, finalVelocity, settings.PL_RAD);
+             anim.SetBool("isMoving", finalVelocity.magnitude > 0.01);
+             transform.position += finalVelocity;
++            if (inputVel.sqrMagnitude > 0 && finalVelocity.sqrMagnitude > 0)
++            {
++                HasWalked = true;
++            }
+         }
+         else
+         {
+@@ -252,6 +261,7 @@ public class newMovement : MonoBehaviour
+ 
+     public void launch()
+     {
++        HasRiddenCatapult = true;
+         anim.SetTrigger("Fly");
+         transform.parent = settings.currentController;
+         scale = null;
