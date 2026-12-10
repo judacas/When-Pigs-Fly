@@ -1,13 +1,17 @@
-# When Pigs Fly Unity source
+# When Pigs Fly
 
-Open this checkout at its root in Unity 6000.6.6f1. Unity Package Manager
-resolves the dependencies in `Packages/manifest.json`. Open
-`Assets/Scenes/FinalScene.unity` and enter Play Mode.
+A Unity game about launching pigs, by Daniel Carvajal. Model work is credited to Bisho Pramanik.
 
-This project carries the V3 gameplay updates through the victory restart guard.
-The public `v3` branch carries the source overlay, and `main` and `v2` carry
-the older release material. Keep gameplay branches based on `unity-v3`.
+## Play
 
-Run `python3 Tools/CI/verify-unity-project.py` after staging or committing changes
-to check the tracked Unity layout and scene metadata. Build outputs and editor
-caches are local. See [third-party notices](THIRD-PARTY-NOTICES.md).
+- [V2 Windows archive](https://github.com/judacas/When-Pigs-Fly/releases/tag/v2.0.0) is the surviving original public build. See the release notes for its checksum and provenance.
+- [V3 alpha source preview](https://github.com/judacas/When-Pigs-Fly/releases/tag/v3.0.0-alpha.1) is a source patch. The editable V3 project is on the development branch.
+- [Original project page](https://when-pigs-fly.itch.io/when-pigs-fly)
+
+## Develop
+
+Use [`trunk`](https://github.com/judacas/When-Pigs-Fly/tree/trunk) for development after the bootstrap PR merges. This checkout contains the full V3 Unity project. In Unity Hub, add its root using Editor **6000.6.6f1**, then open `Assets/Scenes/FinalScene.unity` and enter Play Mode. Press H in the game for controls.
+
+Run `python3 Tools/CI/verify-unity-project.py` from the repository root after staging changes. See [Contributing](CONTRIBUTING.md) and the [Unity guide](docs/unity.md) for the test, playtest and review steps.
+
+See [Licensing](LICENSE.md), [third-party notices](THIRD-PARTY-NOTICES.md) and [release provenance](docs/provenance.md) before reusing files or redistributing a build.
