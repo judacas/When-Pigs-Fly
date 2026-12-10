@@ -81,6 +81,11 @@ diff --git a/Assets/Scripts/Assembly-CSharp/Variables.cs b/Assets/Scripts/Assemb
 index 924c774c44c8314346d361bf374b9bbab3000d8d..1f3d23ec33b75663af5847134609aed2f2751d5d 100644
 --- a/Assets/Scripts/Assembly-CSharp/Variables.cs
 +++ b/Assets/Scripts/Assembly-CSharp/Variables.cs
+@@ -105,3 +105,4 @@ public class Variables : MonoBehaviour
+         fullRestart.Enable();
+         help = new InputAction("help", binding: "<Keyboard>/h");
++        help.AddBinding("<Keyboard>/f1");
+         help.Enable();
 @@ -178,6 +178,7 @@ public class Variables : MonoBehaviour
              DeleteaAllIn(transform.GetChild(lvl - 1).Find("Catapults"));
              DeleteaAllIn(transform.GetChild(lvl - 1).Find("Rails"));
