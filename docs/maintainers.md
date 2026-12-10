@@ -1,6 +1,6 @@
 # Maintainer workflow
 
-Daniel Carvajal owns merge, release and permission decisions. Use GitHub Issues for work and PRs for review and evidence. Discuss user questions in Discussions and keep vulnerability reports private. In the Project, move items manually through Backlog, Ready, In Progress, Review and Done.
+Daniel Carvajal owns merge, release and permission decisions. Use GitHub Issues for work and PRs for review and evidence. Discuss user questions in Discussions and keep vulnerability reports private. A linked GitHub Project can show Issues as a board. Create it as the repository owner, set Status options to Backlog, Ready, In Progress, Review and Done, and move items manually. Disable template workflows that change item status automatically. GitHub CLI Project setup requires the project scope.
 
 ## Branch transition
 

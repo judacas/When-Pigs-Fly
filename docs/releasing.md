@@ -14,12 +14,12 @@ Daniel reviews rights, candidate, tag and publication. Keep existing archives an
 
    Record any nondeterministic build inputs. Test a second clean build when reproducibility matters. Unity archives may contain timestamps, local signatures and platform-specific files, so compare logical contents when byte-for-byte reproducibility is unavailable.
 4. Daniel creates a new annotated SemVer tag at the verified SHA. Use `vMAJOR.MINOR.PATCH-alpha.N`, `-beta.N` or `-rc.N` for preview tags. Keep their GitHub release marked prerelease. The stable channel uses `vMAJOR.MINOR.PATCH` and the GitHub latest stable release.
-5. Daniel creates a draft release at the exact tag, generates release notes in GitHub (or uses `gh release create --verify-tag --draft --generate-notes` with the new tag), and adds player archives, checksum and metadata files. Review notes, download and verify the draft assets and publish manually when ready. Published immutable releases lock the tag and assets, so assemble everything before publication. See [immutable releases](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases#immutable-releases).
+5. Daniel creates a draft release at the exact tag, generates release notes in GitHub (or uses `gh release create --verify-tag --draft --generate-notes` with the new tag), and adds player archives, checksum and metadata files. Review notes, download and verify the draft assets and publish manually when ready. Published immutable releases lock the tag and assets, so assemble everything before publication. See [immutable releases](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository).
 6. If builds later run in a trusted GitHub Actions workflow, consider [artifact attestations](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations) using a narrowly scoped publishing workflow. A local build can be traced to its commit using the metadata and SHA-256 checksums.
 
 ## Local macOS candidate
 
-Use the pinned Editor and Mac Build Support. Pass a new output path outside the checkout. Current distribution status and rights are in the [provenance record](provenance.md).
+Use the pinned Editor and Mac Build Support, and Python 3.11 or later for metadata. Pass a new output path outside the checkout. Current distribution status and rights are in the [provenance record](provenance.md).
 
 ```sh
 Tools/CI/build-macos.sh /absolute/output/WhenPigsFly.app
