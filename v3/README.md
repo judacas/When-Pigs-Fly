@@ -7,3 +7,9 @@ This is the public change set, not a complete Unity checkout or a playable build
 - Keep the archive and stable branch out of development.
 - Open a pull request into `v3` with the accepted patch and test evidence. The hosted check validates the public overlay; it does not replace compilation and Play Mode on the private Unity checkout.
 - Only tag a playable V3 release once a clean build and gameplay smoke test pass. Mark source-only milestones as previews.
+
+## GitHub-hosted validation
+
+The GitHub-hosted Ubuntu check runs for pushes and pull requests targeting `v3` and has read-only repository contents permission. It checks patch syntax and size, requires every patch target to have exactly one filename match under `Scripts/`, rejects pull-request changes outside the V3 overlay/CI files, and checks pull-request whitespace. It uses no secrets or self-hosted runner.
+
+This check does not have the matching Unity project or verify compilation, scenes, assets, runtime behavior, or input. Apply the patch to a clean matching Unity checkout, compile it, and verify gameplay in Unity Play Mode before treating a change as tested.

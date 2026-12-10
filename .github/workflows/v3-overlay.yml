@@ -17,4 +17,7 @@ jobs:
           persist-credentials: false
       - run: python3 tools/check-v3-overlay.py
       - if: github.event_name == 'pull_request'
-        run: git -c core.whitespace=cr-at-eol diff --check HEAD^1 HEAD
+        name: Check pull request scope and whitespace
+        run: |
+          git diff --no-renames --name-only HEAD^1 HEAD | python3 tools/check-v3-overlay.py --check-pr-scope
+          git -c core.whitespace=cr-at-eol diff --check HEAD^1 HEAD
