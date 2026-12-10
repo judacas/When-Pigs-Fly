@@ -1,4 +1,5 @@
 {
   "name": "WhenPigsFly.PlayModeTests",
+  "references": ["Unity.InputSystem"],
   "optionalUnityReferences": ["TestAssemblies"]
 }
