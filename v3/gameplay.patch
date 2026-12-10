@@ -78,7 +78,7 @@ index 2495e46256dad3554795131ae3efd2c9e5276c36..2fe1c44379d2b79cab31bba0f5902882
              }
              else
 diff --git a/Assets/Scripts/Assembly-CSharp/Variables.cs b/Assets/Scripts/Assembly-CSharp/Variables.cs
-index 924c774c44c8314346d361bf374b9bbab3000d8d..1f3d23ec33b75663af5847134609aed2f2751d5d 100644
+index 924c774c44c8314346d361bf374b9bbab3000d8d..3f763c8321187bdb125f471f1270614c17e7f9ce 100644
 --- a/Assets/Scripts/Assembly-CSharp/Variables.cs
 +++ b/Assets/Scripts/Assembly-CSharp/Variables.cs
 @@ -178,6 +178,7 @@ public class Variables : MonoBehaviour
@@ -89,11 +89,14 @@ index 924c774c44c8314346d361bf374b9bbab3000d8d..1f3d23ec33b75663af5847134609aed2
          }
      }
  
-@@ -191,6 +192,12 @@ public class Variables : MonoBehaviour
+@@ -191,6 +192,15 @@ public class Variables : MonoBehaviour
  
      void Restart()
      {
-+        if (lives < 1 || PLAYER.position.x >= MAX_LVL * 100f) return;
++        if (lives < 1 || PLAYER.position.x >= MAX_LVL * 100f)
++        {
++            return;
++        }
 +        ClearCarriedItems();
 +        if (PLAYER.parent != currentController)
 +        {
