@@ -1,0 +1,21 @@
+name: Change proposal
+description: Propose a scoped gameplay, tooling or documentation change.
+labels: [enhancement, needs-triage]
+body:
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Problem and expected outcome
+    validations:
+      required: true
+  - type: textarea
+    id: verification
+    attributes:
+      label: Acceptance criteria and verification
+      description: Describe how a reviewer can tell the work is done.
+    validations:
+      required: true
+  - type: input
+    id: blockers
+    attributes:
+      label: Related issues or dependencies

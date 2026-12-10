@@ -1,0 +1,17 @@
+name: Playtest report
+description: Share feedback from playing a specific build.
+labels: [playtesting, needs-triage]
+body:
+  - type: input
+    id: environment
+    attributes:
+      label: Build or commit and platform
+    validations:
+      required: true
+  - type: textarea
+    id: observations
+    attributes:
+      label: What did you try and observe?
+      description: Include the Level, controls, expected result and evidence if available.
+    validations:
+      required: true

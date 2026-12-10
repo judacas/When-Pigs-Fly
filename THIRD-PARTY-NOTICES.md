@@ -20,3 +20,6 @@
 The Unity Editor supplies compiled engine shaders from the installed packages.
 The recovered copies of those shader variants and the obsolete resource
 containers that referenced them are excluded from source control.
+
+See [licensing scope](LICENSE.md) and the [asset inventory and open
+permissions](docs/provenance.md) for redistribution decisions.
