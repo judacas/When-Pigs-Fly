@@ -2,7 +2,7 @@ name: Unity integrity
 on:
   pull_request:
   push:
-    branches: [trunk]
+    branches: [main, develop]
 permissions:
   contents: read
 

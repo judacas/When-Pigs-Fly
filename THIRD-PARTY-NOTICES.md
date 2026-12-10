@@ -1,7 +1,7 @@
 # Third-party notices
 
 - Original game by Daniel Carvajal. Model work is credited to Bisho Pramanik in
-  the [original project README](https://github.com/judacas/When-Pigs-Fly/blob/main/README.md).
+  the [original project README](https://github.com/judacas/When-Pigs-Fly/blob/1a3575151c1fd09c2b4545b58a75a5b3952ce9ba/README.md).
 - Streamside Hotel [Loop] by Visager (Josie Brechner), from
   [Songs from an Unmade Forest World (Loops)](https://freemusicarchive.org/music/Visager/Songs_from_an_Unmade_Forest_World/),
   under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
