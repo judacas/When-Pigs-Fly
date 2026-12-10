@@ -5,7 +5,7 @@ Daniel Carvajal owns merge, release and permission decisions. Use GitHub Issues 
 ## Branch transition
 
 1. Review the bootstrap PR against `trunk`. Check that the archived default `main`, historical branches and release tags still point to their recorded commits.
-2. Verify the stable `Unity project integrity` check on a docs-only PR and on an external fork PR. GitHub may require the maintainer to approve the fork's first workflow run. Verify it runs with no secrets on a GitHub-hosted runner and record links.
+2. Verify the stable `Unity project integrity` check on a docs-only PR and on an external fork PR. Use a harmless documentation edit against a base branch that already contains the workflow. GitHub may require the maintainer to approve the fork's first workflow run. Verify it runs with no secrets on a GitHub-hosted runner and record links.
 3. Require that check from GitHub Actions on `trunk` after verification. Keep PRs, resolved threads, squash-only merges, linear history, and zero mandatory independent reviews while solo. Confirm deletion and force pushes are disabled for protected refs. Use automatic deletion for eligible merged branches.
 4. After Daniel approves the bootstrap and confirms required-check behavior, choose the cutover with him. Change the default to the verified protected branch. Renaming historical `main` later requires an explicit archival ref, link and GitHub redirect plan. Add the new canonical name to the CI push filter and protection before directing contributions there.
 
