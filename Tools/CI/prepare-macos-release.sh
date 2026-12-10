@@ -10,10 +10,6 @@ fi
 tag=$1
 commit=$2
 output=$3
-if [[ ! "$tag" =~ ^v(0|[1-9][0-9]*)(\.(0|[1-9][0-9]*)){2}(-(alpha|beta|rc)\.(0|[1-9][0-9]*))?$ ]]; then
-  echo "Use a stable, alpha, beta or RC version tag." >&2
-  exit 2
-fi
 if [[ "$(git rev-parse HEAD)" != "$commit" || -n "$(git status --porcelain)" ]]; then
   echo "Start from a clean checkout at the full reviewed release SHA." >&2
   exit 2
@@ -28,6 +24,7 @@ case "$parent/" in
 esac
 output="$parent/$(basename "$output")"
 
+Tools/CI/check-release-source.sh "$tag" "$commit"
 python3 Tools/CI/verify-unity-project.py
 mkdir "$output"
 Tools/CI/run-unity-tests.sh EditMode

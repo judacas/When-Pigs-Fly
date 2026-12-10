@@ -1,0 +1,34 @@
+name: Release preflight
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Proposed SemVer tag (e.g. v3.0.0-beta.1)
+        required: true
+        type: string
+      release_commit:
+        description: Full reviewed commit SHA selected from main
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  preflight:
+    name: Check release source
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Check project integrity
+        run: python3 Tools/CI/verify-unity-project.py
+      - name: Check commit, player version and tag availability
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          RELEASE_COMMIT: ${{ inputs.release_commit }}
+        shell: bash
+        run: Tools/CI/check-release-source.sh "$RELEASE_TAG" "$RELEASE_COMMIT" >> "$GITHUB_STEP_SUMMARY"
